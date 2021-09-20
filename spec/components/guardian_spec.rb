@@ -505,28 +505,6 @@ describe Guardian do
       # staff should be immune to max_invites_per_day setting
       expect(Guardian.new(moderator).can_invite_to_forum?).to be_truthy
     end
-
-    context 'with groups' do
-      let(:groups) { [group, another_group] }
-
-      before do
-        user.update!(trust_level: TrustLevel[2])
-        group.add_owner(user)
-      end
-
-      it 'returns false when user is not allowed to edit a group' do
-        expect(Guardian.new(user).can_invite_to_forum?(groups)).to eq(false)
-
-        expect(Guardian.new(admin).can_invite_to_forum?(groups))
-          .to eq(true)
-      end
-
-      it 'returns true when user is allowed to edit groups' do
-        another_group.add_owner(user)
-
-        expect(Guardian.new(user).can_invite_to_forum?(groups)).to eq(true)
-      end
-    end
   end
 
   describe 'can_invite_to?' do
@@ -566,6 +544,7 @@ describe Guardian do
       end
 
       it 'returns true for a group owner' do
+        group_owner.update!(trust_level: SiteSetting.min_trust_level_to_allow_invite)
         expect(Guardian.new(group_owner).can_invite_to?(group_private_topic)).to be_truthy
       end
 
@@ -595,6 +574,7 @@ describe Guardian do
         end
 
         it 'should return true for a group owner' do
+          group_owner.update!(trust_level: SiteSetting.min_trust_level_to_allow_invite)
           expect(Guardian.new(group_owner).can_invite_to?(topic)).to eq(true)
         end
 
